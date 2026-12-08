@@ -1,0 +1,623 @@
+{
+ "services": {
+  "7faff79f-343f-47a0-b805-e40aa7140921": {
+   "icon": "https://raw.githubusercontent.com/two-workspaces/solidtime/main/icon.svg",
+   "name": "solidtime",
+   "build": {
+    "dockerfilePath": "Dockerfile"
+   },
+   "deploy": {
+    "startCommand": null,
+    "healthcheckPath": "/health-check/up",
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10,
+    "requiredMountPath": "/var/www/html/storage/app"
+   },
+   "source": {
+    "repo": "https://github.com/two-workspaces/solidtime",
+    "rootDirectory": null
+   },
+   "variables": {
+    "SOLIDTIME_ROLE": {
+     "defaultValue": "web",
+     "description": "What this service runs: web. Leave as is.",
+     "isOptional": false
+    },
+    "PORT": {
+     "defaultValue": "8000",
+     "description": "Port solidtime listens on; leave it at 8000.",
+     "isOptional": false
+    },
+    "APP_URL": {
+     "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+     "description": "Public address with https://. On a custom domain, set it to https://your.domain and redeploy all three solidtime services.",
+     "isOptional": false
+    },
+    "APP_KEY": {
+     "defaultValue": "base64:${{secret(42, \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/\")}}${{secret(1, \"AEIMQUYcgkosw048\")}}=",
+     "description": "Laravel encryption key (base64: + 32 bytes), generated. Never change it: sessions and encrypted data depend on it.",
+     "isOptional": false
+    },
+    "SOLIDTIME_ADMIN_EMAIL": {
+     "defaultValue": "admin@example.com",
+     "description": "Email (login) of the first account, created on the first boot only. It owns the first organization and gets the admin panel at /admin.",
+     "isOptional": false
+    },
+    "SOLIDTIME_ADMIN_NAME": {
+     "defaultValue": "Admin",
+     "description": "Display name of the first account.",
+     "isOptional": true
+    },
+    "SOLIDTIME_ADMIN_PASSWORD": {
+     "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+     "description": "Password of the first account (12+ characters), set on the first boot only: change it in your profile afterwards.",
+     "isOptional": false
+    },
+    "APP_ENABLE_REGISTRATION": {
+     "defaultValue": "invite-only",
+     "description": "Who can create an account: invite-only (people you invite to an organization), off (nobody) or on (anyone with the link).",
+     "isOptional": false
+    },
+    "SOLIDTIME_WEB_WORKERS": {
+     "defaultValue": "2",
+     "description": "Octane request workers (each holds ~40 MB). Raise for a busy team.",
+     "isOptional": true
+    },
+    "MAIL_MAILER": {
+     "defaultValue": "log",
+     "description": "log writes emails (invitations, password resets) to the service logs. Set smtp and the MAIL_* below to send them; Railway opens outbound SMTP on Pro only.",
+     "isOptional": false
+    },
+    "MAIL_HOST": {
+     "defaultValue": "",
+     "description": "SMTP host, used when MAIL_MAILER=smtp.",
+     "isOptional": true
+    },
+    "MAIL_PORT": {
+     "defaultValue": "587",
+     "description": "SMTP port.",
+     "isOptional": true
+    },
+    "MAIL_USERNAME": {
+     "defaultValue": "",
+     "description": "SMTP user.",
+     "isOptional": true
+    },
+    "MAIL_PASSWORD": {
+     "defaultValue": "",
+     "description": "SMTP password.",
+     "isOptional": true
+    },
+    "MAIL_ENCRYPTION": {
+     "defaultValue": "tls",
+     "description": "SMTP encryption: tls or ssl.",
+     "isOptional": true
+    },
+    "MAIL_FROM_ADDRESS": {
+     "defaultValue": "no-reply@${{RAILWAY_PUBLIC_DOMAIN}}",
+     "description": "Sender address of solidtime's emails.",
+     "isOptional": false
+    },
+    "MAIL_FROM_NAME": {
+     "defaultValue": "solidtime",
+     "description": "Sender name of solidtime's emails.",
+     "isOptional": true
+    },
+    "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+     "defaultValue": "600",
+     "description": "The first boot runs the migrations before the port opens; leave as is.",
+     "isOptional": false
+    },
+    "DB_CONNECTION": {
+     "defaultValue": "pgsql",
+     "description": "Database driver; leave as is.",
+     "isOptional": false
+    },
+    "DB_HOST": {
+     "defaultValue": "${{Postgres.PGHOST}}",
+     "description": "Postgres host, wired to the bundled Postgres; leave as is.",
+     "isOptional": false
+    },
+    "DB_PORT": {
+     "defaultValue": "${{Postgres.PGPORT}}",
+     "description": "Postgres port; leave as is.",
+     "isOptional": false
+    },
+    "DB_DATABASE": {
+     "defaultValue": "${{Postgres.PGDATABASE}}",
+     "description": "Postgres database; leave as is.",
+     "isOptional": false
+    },
+    "DB_USERNAME": {
+     "defaultValue": "${{Postgres.PGUSER}}",
+     "description": "Postgres user; leave as is.",
+     "isOptional": false
+    },
+    "DB_PASSWORD": {
+     "defaultValue": "${{Postgres.PGPASSWORD}}",
+     "description": "Postgres password; leave as is.",
+     "isOptional": false
+    },
+    "DB_SSL_MODE": {
+     "defaultValue": "prefer",
+     "description": "Postgres TLS mode; leave as is.",
+     "isOptional": false
+    },
+    "QUEUE_CONNECTION": {
+     "defaultValue": "database",
+     "description": "Jobs go through Postgres to the worker service; leave as is.",
+     "isOptional": false
+    },
+    "CACHE_DRIVER": {
+     "defaultValue": "database",
+     "description": "Cache shared by all three services through Postgres; leave as is.",
+     "isOptional": false
+    },
+    "SESSION_DRIVER": {
+     "defaultValue": "database",
+     "description": "Sessions kept in Postgres, so sign-ins survive redeploys; leave as is.",
+     "isOptional": false
+    },
+    "FILESYSTEM_DISK": {
+     "defaultValue": "local",
+     "description": "Private files (imports, exports) on the volume; leave as is.",
+     "isOptional": false
+    },
+    "PUBLIC_FILESYSTEM_DISK": {
+     "defaultValue": "public",
+     "description": "Public files (profile photos) on the volume; leave as is.",
+     "isOptional": false
+    },
+    "LOG_CHANNEL": {
+     "defaultValue": "stderr",
+     "description": "Logs go to Railway's log view; leave as is.",
+     "isOptional": false
+    },
+    "LOG_LEVEL": {
+     "defaultValue": "info",
+     "description": "Log level: debug, info, warning or error.",
+     "isOptional": true
+    },
+    "APP_FORCE_HTTPS": {
+     "defaultValue": "true",
+     "description": "Links and cookies use https (Railway terminates TLS); leave as is.",
+     "isOptional": false
+    },
+    "TRUSTED_PROXIES": {
+     "defaultValue": "0.0.0.0/0,::/0",
+     "description": "Trust Railway's edge for the client address and https; leave as is.",
+     "isOptional": false
+    },
+    "SCHEDULING_TASK_SELF_HOSTING_TELEMETRY": {
+     "defaultValue": "false",
+     "description": "Upstream's anonymous usage telemetry, off here. Set true to send it.",
+     "isOptional": true
+    }
+   },
+   "networking": {
+    "serviceDomains": {
+     "<hasDomain>:8000": {
+      "port": 8000
+     }
+    },
+    "tcpProxies": {}
+   },
+   "volumeMounts": {
+    "5ed04938-8cb6-4d41-b86d-7baad260805e": {
+     "mountPath": "/var/www/html/storage/app"
+    }
+   }
+  },
+  "cea8fa70-af80-490e-b4cc-f3cac0507d32": {
+   "icon": "https://raw.githubusercontent.com/two-workspaces/solidtime/main/icon.svg",
+   "name": "worker",
+   "build": {
+    "dockerfilePath": "Dockerfile"
+   },
+   "deploy": {
+    "startCommand": null,
+    "healthcheckPath": null,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+   },
+   "source": {
+    "repo": "https://github.com/two-workspaces/solidtime",
+    "rootDirectory": null
+   },
+   "variables": {
+    "SOLIDTIME_ROLE": {
+     "defaultValue": "worker",
+     "description": "What this service runs: worker. Leave as is.",
+     "isOptional": false
+    },
+    "APP_URL": {
+     "defaultValue": "${{solidtime.APP_URL}}",
+     "description": "Same as the solidtime service; leave as is.",
+     "isOptional": false
+    },
+    "APP_KEY": {
+     "defaultValue": "${{solidtime.APP_KEY}}",
+     "description": "Same as the solidtime service; leave as is.",
+     "isOptional": false
+    },
+    "MAIL_MAILER": {
+     "defaultValue": "${{solidtime.MAIL_MAILER}}",
+     "description": "Follows the solidtime service; change it there and redeploy this one.",
+     "isOptional": true
+    },
+    "MAIL_HOST": {
+     "defaultValue": "${{solidtime.MAIL_HOST}}",
+     "description": "Follows the solidtime service; change it there and redeploy this one.",
+     "isOptional": true
+    },
+    "MAIL_PORT": {
+     "defaultValue": "${{solidtime.MAIL_PORT}}",
+     "description": "Follows the solidtime service; change it there and redeploy this one.",
+     "isOptional": true
+    },
+    "MAIL_USERNAME": {
+     "defaultValue": "${{solidtime.MAIL_USERNAME}}",
+     "description": "Follows the solidtime service; change it there and redeploy this one.",
+     "isOptional": true
+    },
+    "MAIL_PASSWORD": {
+     "defaultValue": "${{solidtime.MAIL_PASSWORD}}",
+     "description": "Follows the solidtime service; change it there and redeploy this one.",
+     "isOptional": true
+    },
+    "MAIL_ENCRYPTION": {
+     "defaultValue": "${{solidtime.MAIL_ENCRYPTION}}",
+     "description": "Follows the solidtime service; change it there and redeploy this one.",
+     "isOptional": true
+    },
+    "MAIL_FROM_ADDRESS": {
+     "defaultValue": "${{solidtime.MAIL_FROM_ADDRESS}}",
+     "description": "Follows the solidtime service; change it there and redeploy this one.",
+     "isOptional": true
+    },
+    "MAIL_FROM_NAME": {
+     "defaultValue": "${{solidtime.MAIL_FROM_NAME}}",
+     "description": "Follows the solidtime service; change it there and redeploy this one.",
+     "isOptional": true
+    },
+    "DB_CONNECTION": {
+     "defaultValue": "pgsql",
+     "description": "Database driver; leave as is.",
+     "isOptional": false
+    },
+    "DB_HOST": {
+     "defaultValue": "${{Postgres.PGHOST}}",
+     "description": "Postgres host, wired to the bundled Postgres; leave as is.",
+     "isOptional": false
+    },
+    "DB_PORT": {
+     "defaultValue": "${{Postgres.PGPORT}}",
+     "description": "Postgres port; leave as is.",
+     "isOptional": false
+    },
+    "DB_DATABASE": {
+     "defaultValue": "${{Postgres.PGDATABASE}}",
+     "description": "Postgres database; leave as is.",
+     "isOptional": false
+    },
+    "DB_USERNAME": {
+     "defaultValue": "${{Postgres.PGUSER}}",
+     "description": "Postgres user; leave as is.",
+     "isOptional": false
+    },
+    "DB_PASSWORD": {
+     "defaultValue": "${{Postgres.PGPASSWORD}}",
+     "description": "Postgres password; leave as is.",
+     "isOptional": false
+    },
+    "DB_SSL_MODE": {
+     "defaultValue": "prefer",
+     "description": "Postgres TLS mode; leave as is.",
+     "isOptional": false
+    },
+    "QUEUE_CONNECTION": {
+     "defaultValue": "database",
+     "description": "Jobs go through Postgres to the worker service; leave as is.",
+     "isOptional": false
+    },
+    "CACHE_DRIVER": {
+     "defaultValue": "database",
+     "description": "Cache shared by all three services through Postgres; leave as is.",
+     "isOptional": false
+    },
+    "SESSION_DRIVER": {
+     "defaultValue": "database",
+     "description": "Sessions kept in Postgres, so sign-ins survive redeploys; leave as is.",
+     "isOptional": false
+    },
+    "FILESYSTEM_DISK": {
+     "defaultValue": "local",
+     "description": "Private files (imports, exports) on the volume; leave as is.",
+     "isOptional": false
+    },
+    "PUBLIC_FILESYSTEM_DISK": {
+     "defaultValue": "public",
+     "description": "Public files (profile photos) on the volume; leave as is.",
+     "isOptional": false
+    },
+    "LOG_CHANNEL": {
+     "defaultValue": "stderr",
+     "description": "Logs go to Railway's log view; leave as is.",
+     "isOptional": false
+    },
+    "LOG_LEVEL": {
+     "defaultValue": "info",
+     "description": "Log level: debug, info, warning or error.",
+     "isOptional": true
+    },
+    "APP_FORCE_HTTPS": {
+     "defaultValue": "true",
+     "description": "Links and cookies use https (Railway terminates TLS); leave as is.",
+     "isOptional": false
+    },
+    "TRUSTED_PROXIES": {
+     "defaultValue": "0.0.0.0/0,::/0",
+     "description": "Trust Railway's edge for the client address and https; leave as is.",
+     "isOptional": false
+    },
+    "SCHEDULING_TASK_SELF_HOSTING_TELEMETRY": {
+     "defaultValue": "false",
+     "description": "Upstream's anonymous usage telemetry, off here. Set true to send it.",
+     "isOptional": true
+    }
+   },
+   "networking": {
+    "serviceDomains": {},
+    "tcpProxies": {}
+   },
+   "volumeMounts": {}
+  },
+  "709110bd-8fd7-45b2-9b1e-6d1a5a4ee9d9": {
+   "icon": "https://raw.githubusercontent.com/two-workspaces/solidtime/main/icon.svg",
+   "name": "scheduler",
+   "build": {
+    "dockerfilePath": "Dockerfile"
+   },
+   "deploy": {
+    "startCommand": null,
+    "healthcheckPath": null,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+   },
+   "source": {
+    "repo": "https://github.com/two-workspaces/solidtime",
+    "rootDirectory": null
+   },
+   "variables": {
+    "SOLIDTIME_ROLE": {
+     "defaultValue": "scheduler",
+     "description": "What this service runs: scheduler. Leave as is.",
+     "isOptional": false
+    },
+    "APP_URL": {
+     "defaultValue": "${{solidtime.APP_URL}}",
+     "description": "Same as the solidtime service; leave as is.",
+     "isOptional": false
+    },
+    "APP_KEY": {
+     "defaultValue": "${{solidtime.APP_KEY}}",
+     "description": "Same as the solidtime service; leave as is.",
+     "isOptional": false
+    },
+    "MAIL_MAILER": {
+     "defaultValue": "${{solidtime.MAIL_MAILER}}",
+     "description": "Follows the solidtime service; change it there and redeploy this one.",
+     "isOptional": true
+    },
+    "MAIL_HOST": {
+     "defaultValue": "${{solidtime.MAIL_HOST}}",
+     "description": "Follows the solidtime service; change it there and redeploy this one.",
+     "isOptional": true
+    },
+    "MAIL_PORT": {
+     "defaultValue": "${{solidtime.MAIL_PORT}}",
+     "description": "Follows the solidtime service; change it there and redeploy this one.",
+     "isOptional": true
+    },
+    "MAIL_USERNAME": {
+     "defaultValue": "${{solidtime.MAIL_USERNAME}}",
+     "description": "Follows the solidtime service; change it there and redeploy this one.",
+     "isOptional": true
+    },
+    "MAIL_PASSWORD": {
+     "defaultValue": "${{solidtime.MAIL_PASSWORD}}",
+     "description": "Follows the solidtime service; change it there and redeploy this one.",
+     "isOptional": true
+    },
+    "MAIL_ENCRYPTION": {
+     "defaultValue": "${{solidtime.MAIL_ENCRYPTION}}",
+     "description": "Follows the solidtime service; change it there and redeploy this one.",
+     "isOptional": true
+    },
+    "MAIL_FROM_ADDRESS": {
+     "defaultValue": "${{solidtime.MAIL_FROM_ADDRESS}}",
+     "description": "Follows the solidtime service; change it there and redeploy this one.",
+     "isOptional": true
+    },
+    "MAIL_FROM_NAME": {
+     "defaultValue": "${{solidtime.MAIL_FROM_NAME}}",
+     "description": "Follows the solidtime service; change it there and redeploy this one.",
+     "isOptional": true
+    },
+    "DB_CONNECTION": {
+     "defaultValue": "pgsql",
+     "description": "Database driver; leave as is.",
+     "isOptional": false
+    },
+    "DB_HOST": {
+     "defaultValue": "${{Postgres.PGHOST}}",
+     "description": "Postgres host, wired to the bundled Postgres; leave as is.",
+     "isOptional": false
+    },
+    "DB_PORT": {
+     "defaultValue": "${{Postgres.PGPORT}}",
+     "description": "Postgres port; leave as is.",
+     "isOptional": false
+    },
+    "DB_DATABASE": {
+     "defaultValue": "${{Postgres.PGDATABASE}}",
+     "description": "Postgres database; leave as is.",
+     "isOptional": false
+    },
+    "DB_USERNAME": {
+     "defaultValue": "${{Postgres.PGUSER}}",
+     "description": "Postgres user; leave as is.",
+     "isOptional": false
+    },
+    "DB_PASSWORD": {
+     "defaultValue": "${{Postgres.PGPASSWORD}}",
+     "description": "Postgres password; leave as is.",
+     "isOptional": false
+    },
+    "DB_SSL_MODE": {
+     "defaultValue": "prefer",
+     "description": "Postgres TLS mode; leave as is.",
+     "isOptional": false
+    },
+    "QUEUE_CONNECTION": {
+     "defaultValue": "database",
+     "description": "Jobs go through Postgres to the worker service; leave as is.",
+     "isOptional": false
+    },
+    "CACHE_DRIVER": {
+     "defaultValue": "database",
+     "description": "Cache shared by all three services through Postgres; leave as is.",
+     "isOptional": false
+    },
+    "SESSION_DRIVER": {
+     "defaultValue": "database",
+     "description": "Sessions kept in Postgres, so sign-ins survive redeploys; leave as is.",
+     "isOptional": false
+    },
+    "FILESYSTEM_DISK": {
+     "defaultValue": "local",
+     "description": "Private files (imports, exports) on the volume; leave as is.",
+     "isOptional": false
+    },
+    "PUBLIC_FILESYSTEM_DISK": {
+     "defaultValue": "public",
+     "description": "Public files (profile photos) on the volume; leave as is.",
+     "isOptional": false
+    },
+    "LOG_CHANNEL": {
+     "defaultValue": "stderr",
+     "description": "Logs go to Railway's log view; leave as is.",
+     "isOptional": false
+    },
+    "LOG_LEVEL": {
+     "defaultValue": "info",
+     "description": "Log level: debug, info, warning or error.",
+     "isOptional": true
+    },
+    "APP_FORCE_HTTPS": {
+     "defaultValue": "true",
+     "description": "Links and cookies use https (Railway terminates TLS); leave as is.",
+     "isOptional": false
+    },
+    "TRUSTED_PROXIES": {
+     "defaultValue": "0.0.0.0/0,::/0",
+     "description": "Trust Railway's edge for the client address and https; leave as is.",
+     "isOptional": false
+    },
+    "SCHEDULING_TASK_SELF_HOSTING_TELEMETRY": {
+     "defaultValue": "false",
+     "description": "Upstream's anonymous usage telemetry, off here. Set true to send it.",
+     "isOptional": true
+    }
+   },
+   "networking": {
+    "serviceDomains": {},
+    "tcpProxies": {}
+   },
+   "volumeMounts": {}
+  },
+  "06f4db28-a8fe-4fef-a362-d1b7d4b18192": {
+   "icon": "https://devicons.railway.com/i/postgresql.svg",
+   "name": "Postgres",
+   "build": {},
+   "deploy": {
+    "requiredMountPath": "/var/lib/postgresql/data"
+   },
+   "source": {
+    "image": "ghcr.io/railwayapp-templates/postgres-ssl:17"
+   },
+   "variables": {
+    "PGDATA": {
+     "defaultValue": "/var/lib/postgresql/data/pgdata",
+     "description": "Location where the database will be initialized",
+     "isOptional": false
+    },
+    "PGHOST": {
+     "defaultValue": "${{RAILWAY_PRIVATE_DOMAIN}}",
+     "description": "Railway Private Domain Name.",
+     "isOptional": false
+    },
+    "PGPORT": {
+     "defaultValue": "5432",
+     "description": "Port to connect to Postgres.",
+     "isOptional": false
+    },
+    "PGUSER": {
+     "defaultValue": "${{ POSTGRES_USER }}",
+     "description": "Required variable for Data panel",
+     "isOptional": false
+    },
+    "PGDATABASE": {
+     "defaultValue": "${{POSTGRES_DB}}",
+     "description": "Required variable for the data panel.",
+     "isOptional": false
+    },
+    "PGPASSWORD": {
+     "defaultValue": "${{POSTGRES_PASSWORD}}",
+     "description": "Required variable for Data panel",
+     "isOptional": false
+    },
+    "POSTGRES_DB": {
+     "defaultValue": "solidtime",
+     "description": "Default database created when image is started.",
+     "isOptional": false
+    },
+    "DATABASE_URL": {
+     "defaultValue": "postgresql://${{PGUSER}}:${{POSTGRES_PASSWORD}}@${{RAILWAY_PRIVATE_DOMAIN}}:5432/${{PGDATABASE}}",
+     "description": "URL to connect to Postgres database.",
+     "isOptional": false
+    },
+    "POSTGRES_USER": {
+     "defaultValue": "postgres",
+     "description": "User to connect to Postgres DB",
+     "isOptional": false
+    },
+    "SSL_CERT_DAYS": {
+     "defaultValue": "820",
+     "description": "SSL certificate expiry in days.",
+     "isOptional": true
+    },
+    "POSTGRES_PASSWORD": {
+     "defaultValue": "${{ secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\") }}",
+     "description": "Password to connect to DB",
+     "isOptional": false
+    },
+    "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+     "defaultValue": "60",
+     "description": "Allow Postgres to cleanly shut down",
+     "isOptional": false
+    }
+   },
+   "networking": {
+    "serviceDomains": {},
+    "tcpProxies": {}
+   },
+   "volumeMounts": {
+    "7c4f99ad-959e-48e3-a0a6-90203f9fa2ef": {
+     "mountPath": "/var/lib/postgresql/data"
+    }
+   }
+  }
+ },
+ "buckets": {}
+}

@@ -1,0 +1,7 @@
+{
+  "name": "solidtime",
+  "description": "solidtime open-source time tracker with worker, scheduler and Postgres.",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/two-workspaces/solidtime/main/icon.svg",
+  "short_name": "Solidtime Server"
+}
