@@ -32,7 +32,7 @@
 
 **Sign in.** Wait for the first deploy (the first boot runs the database migrations, about a minute), open the solidtime service's domain, and log in with `SOLIDTIME_ADMIN_EMAIL` and `SOLIDTIME_ADMIN_PASSWORD` from its **Variables** tab. Change the password in your profile: editing the variable later has no effect. The same account opens the instance admin panel at `/admin`.
 
-**Invite your team.** Open **Members > Invite member** and enter an email. Without email set up, the invitation is written to the **worker** service's logs: copy the link from there and send it yourself. The invited person opens the link, registers with that email address, and lands in your organization. To close sign-up completely set `APP_ENABLE_REGISTRATION=off`; to let anyone with the link sign up, `on`.
+**Invite your team.** Open **Members > Invite member** and enter an email. Without email set up, the invitation is written to the **worker** service's logs: copy the link from there and send it yourself. The invited person opens the link and registers with that email address; solidtime then asks them to confirm the address, and without email that confirmation link is in the **solidtime** service's logs. Once confirmed they land in your organization. To close sign-up completely set `APP_ENABLE_REGISTRATION=off`; to let anyone with the link sign up, `on`.
 
 **Email (optional).** On the solidtime service set `MAIL_MAILER=smtp` and `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, then redeploy solidtime and the worker (the worker reads them from solidtime). Railway opens outbound SMTP on the Pro plan only.
 
@@ -42,7 +42,7 @@
 
 **Desktop app and API.** The solidtime desktop app and API clients connect to your `APP_URL`; create API tokens in your profile.
 
-**Memory.** At rest the web service uses about 0.25 GB and the worker and scheduler about 0.1 GB each, so the stack fits the 0.5 GB per-service limit of Railway's Free plan. Below 400 MB (web) or 200 MB (worker, scheduler) a service shows what to change instead of being killed mid-request.
+**Memory.** Measured on Railway: the web service uses about 0.25 GB at rest and 0.3 GB under steady use, the worker about 0.13 GB, the scheduler about 0.1 GB and Postgres under 0.2 GB, so every service fits the 0.5 GB per-service limit of Railway's Free plan. Below 400 MB (web) or 200 MB (worker, scheduler) a service shows what to change instead of being killed mid-request.
 
 **Upgrades.** The template pins a solidtime release. Each new release is tested and pushed to the template's repository, and Railway offers it to your deploys as an update; the web service runs any new migrations on its next boot before it opens the port.
 
