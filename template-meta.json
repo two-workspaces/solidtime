@@ -3,5 +3,6 @@
   "description": "solidtime open-source time tracker with worker, scheduler and Postgres.",
   "category": "Other",
   "image": "https://raw.githubusercontent.com/two-workspaces/solidtime/main/icon.svg",
-  "short_name": "Solidtime Server"
+  "short_name": "Solidtime Server",
+  "id": "bd2d8a47-95db-4dac-9f42-b777db407cc4"
 }

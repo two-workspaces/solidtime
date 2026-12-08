@@ -107,4 +107,4 @@ fi
 
 echo "solidtime: scheduler started"
 as_app php artisan schedule:clear-cache >/dev/null 2>&1
-exec setpriv --reuid=1000 --regid=1000 --clear-groups -- supercronic -quiet -overlapping /etc/supercronic/laravel
+exec setpriv --reuid=1000 --regid=1000 --clear-groups -- supercronic -overlapping /etc/supercronic/laravel

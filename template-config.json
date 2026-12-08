@@ -174,8 +174,8 @@
      "isOptional": false
     },
     "LOG_LEVEL": {
-     "defaultValue": "info",
-     "description": "Log level: debug, info, warning or error.",
+     "defaultValue": "debug",
+     "description": "Log level. debug is needed while MAIL_MAILER=log, since emails are logged at debug; info or warning once email is set up.",
      "isOptional": true
     },
     "APP_FORCE_HTTPS": {
@@ -346,8 +346,8 @@
      "isOptional": false
     },
     "LOG_LEVEL": {
-     "defaultValue": "info",
-     "description": "Log level: debug, info, warning or error.",
+     "defaultValue": "debug",
+     "description": "Log level. debug is needed while MAIL_MAILER=log, since emails are logged at debug; info or warning once email is set up.",
      "isOptional": true
     },
     "APP_FORCE_HTTPS": {
@@ -510,8 +510,8 @@
      "isOptional": false
     },
     "LOG_LEVEL": {
-     "defaultValue": "info",
-     "description": "Log level: debug, info, warning or error.",
+     "defaultValue": "debug",
+     "description": "Log level. debug is needed while MAIL_MAILER=log, since emails are logged at debug; info or warning once email is set up.",
      "isOptional": true
     },
     "APP_FORCE_HTTPS": {
