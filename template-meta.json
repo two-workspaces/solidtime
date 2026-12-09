@@ -4,5 +4,6 @@
   "category": "Other",
   "image": "https://raw.githubusercontent.com/two-workspaces/solidtime/main/icon.svg",
   "short_name": "Solidtime Server",
-  "id": "bd2d8a47-95db-4dac-9f42-b777db407cc4"
+  "id": "bd2d8a47-95db-4dac-9f42-b777db407cc4",
+  "published": true
 }
